@@ -13,7 +13,9 @@ public class LayananServis {
         System.out.println("=================================");
 
         try (FileWriter pipaTulis = new FileWriter("log_servis.txt", true)) {
-            String logEntry = "Pemilik: " + pemilik.getNama() + " | Unit: " + kendaraan.getMerk() + " (" + kendaraan.getPlatNomor() + ")\n";
+            String logEntry = "Pemilik: " + pemilik.getNama()
+                    + " | Unit: " + kendaraan.getMerk()
+                    + " (" + kendaraan.getPlatNomor() + ")\n";
             pipaTulis.write(logEntry);
         } catch (IOException e) {
             System.out.println("Peringatan: Gagal menulis log transaksi ke file. " + e.getMessage());

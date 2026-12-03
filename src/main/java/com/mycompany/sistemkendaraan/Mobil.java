@@ -27,6 +27,12 @@ public class Mobil extends Kendaraan implements DapatDiAsuransikan, DapatDimodif
     }
 
     @Override
+    public String getInfoTeks() {
+        return String.format("%s | Tipe: Mobil (%d Pintu)",
+                super.getInfoTeks(), this.jumlahPintu);
+    }
+
+    @Override
     public void caraServis() {
         System.out.println("    -> Servis Mobil: Ganti oli mesin, cek rem, dan ganti filter AC.");
     }

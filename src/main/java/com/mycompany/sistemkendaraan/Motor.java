@@ -27,6 +27,12 @@ public class Motor extends Kendaraan implements DapatDiAsuransikan {
     }
 
     @Override
+    public String getInfoTeks() {
+        return String.format("%s | Tipe: Motor (%d CC)",
+                super.getInfoTeks(), this.kapasitasCC);
+    }
+
+    @Override
     public void caraServis() {
         System.out.println("    -> Servis Motor: Cek rantai/CVT, ganti oli mesin, dan tune-up injeksi.");
     }

@@ -1,6 +1,11 @@
 package com.mycompany.sistemkendaraan;
 
-import java.io.*;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.ObjectInputStream;
+import java.io.ObjectOutputStream;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Scanner;
@@ -21,6 +26,22 @@ public class Garasi {
     public void bukaGarasi() {
         System.out.println("\n*** Menginisialisasi sistem " + namaGarasi + " ***");
         ruangInternal.infoRuang();
+    }
+
+    public String getNamaGarasi() {
+        return this.namaGarasi;
+    }
+
+    public int getJumlahPemilik() {
+        return this.dataPemilik.size();
+    }
+
+    public int getJumlahKendaraan() {
+        return this.daftarKendaraan.size();
+    }
+
+    public Kendaraan getKendaraanInt(int index) {
+        return this.daftarKendaraan.get(index);
     }
 
     public void tambahKendaraan(Kendaraan k) {
@@ -48,6 +69,39 @@ public class Garasi {
             }
             System.out.println("Total unit terdaftar di sistem: " + Kendaraan.totalKendaraan);
         }
+    }
+
+    public String getSemuaKendaraanTeks() {
+        if (daftarKendaraan.isEmpty()) {
+            return "Belum ada data kendaraan yang tersimpan di garasi.";
+        }
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < daftarKendaraan.size(); i++) {
+            sb.append(i + 1).append(". ")
+              .append(daftarKendaraan.get(i).getInfoTeks())
+              .append("\n");
+        }
+        return sb.toString();
+    }
+
+    public String cariKendaraanLiveTeks(String kataKunci) {
+        if (kataKunci == null || kataKunci.trim().isEmpty()) {
+            return getSemuaKendaraanTeks();
+        }
+        StringBuilder sb = new StringBuilder();
+        int nomor = 1;
+        String key = kataKunci.trim().toLowerCase();
+        for (Kendaraan k : daftarKendaraan) {
+            if (k.getPlatNomor().toLowerCase().contains(key) || k.getMerk().toLowerCase().contains(key)) {
+                sb.append(nomor++).append(". ")
+                  .append(k.getInfoTeks())
+                  .append("\n");
+            }
+        }
+        if (sb.length() == 0) {
+            return "Tidak ada kendaraan yang cocok dengan kata kunci: \"" + kataKunci + "\"";
+        }
+        return sb.toString();
     }
 
     public void cariKendaraan(String platNomor) throws KendaraanTidakDitemukanException {
@@ -108,7 +162,7 @@ public class Garasi {
     public void simpanDataKeFile() {
         try (FileOutputStream fileKeluar = new FileOutputStream("data_garasi.dat");
              ObjectOutputStream mesinPembeku = new ObjectOutputStream(fileKeluar)) {
-            
+
             mesinPembeku.writeObject(this.daftarKendaraan);
             mesinPembeku.writeObject(this.dataPemilik);
             System.out.println("-> [SYSTEM] Seluruh data garasi berhasil disimpan ke Harddisk (Serialization).");
@@ -121,13 +175,15 @@ public class Garasi {
     public void muatDataDariFile() {
         try {
             File cekFile = new File("data_garasi.dat");
-            if (!cekFile.exists()) return; 
+            if (!cekFile.exists()) {
+                return;
+            }
 
             try (FileInputStream fileMasuk = new FileInputStream(cekFile);
                  ObjectInputStream mesinPembangkit = new ObjectInputStream(fileMasuk)) {
-                
+
                 this.daftarKendaraan = (ArrayList<Kendaraan>) mesinPembangkit.readObject();
-                this.dataAnggota = (HashMap<String, Pemilik>) mesinPembangkit.readObject(); 
+                this.dataPemilik = (HashMap<String, Pemilik>) mesinPembangkit.readObject();
                 Kendaraan.totalKendaraan = this.daftarKendaraan.size();
                 System.out.println("-> [SYSTEM] Data sistem berhasil dimuat ulang dari penyimpanan.");
             }
@@ -153,14 +209,4 @@ public class Garasi {
             System.out.println("Gagal membuka file log servis.");
         }
     }
-
-    public int getJumlahKendaraan() {
-        return daftarKendaraan.size();
-    }
-
-    public Kendaraan getKendaraanInt(int index) {
-        return daftarKendaraan.get(index);
-    }
-
-    private HashMap<String, Pemilik> dataAnggota = new HashMap<>(); 
 }

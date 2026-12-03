@@ -4,11 +4,11 @@ import java.io.Serializable;
 
 public abstract class Kendaraan implements Serializable {
     private static final long serialVersionUID = 1L;
-    
+
     private String platNomor;
     private String merk;
     private int tahun;
-    
+
     public static int totalKendaraan = 0;
 
     public Kendaraan(String platNomor, String merk, int tahun) throws Exception {
@@ -49,6 +49,11 @@ public abstract class Kendaraan implements Serializable {
 
     public void tampilkanInfo() {
         System.out.printf("Plat: %-10s | Merk: %-12s | Tahun: %d", platNomor, merk, tahun);
+    }
+
+    public String getInfoTeks() {
+        return String.format("Plat: %-10s | Merk: %-12s | Tahun: %d",
+                this.platNomor, this.merk, this.tahun);
     }
 
     public abstract void caraServis();
