@@ -6,10 +6,16 @@ public class Pemilik implements Serializable {
     private static final long serialVersionUID = 1L;
     private String nik;
     private String nama;
+    private String email;
 
     public Pemilik(String nik, String nama) {
+        this(nik, nama, "-");
+    }
+
+    public Pemilik(String nik, String nama, String email) {
         this.nik = nik;
         this.nama = nama;
+        this.email = email;
     }
 
     public String getNik() {
@@ -18,6 +24,10 @@ public class Pemilik implements Serializable {
 
     public String getNama() {
         return nama;
+    }
+
+    public String getEmail() {
+        return (email == null || email.isBlank()) ? "-" : email;
     }
 }
 

@@ -7,7 +7,7 @@ public class Motor extends Kendaraan implements DapatDiAsuransikan {
     public Motor(String platNomor, String merk, int tahun, int kapasitasCC) throws Exception {
         super(platNomor, merk, tahun);
         if (kapasitasCC <= 0) {
-            throw new Exception("Kapasitas CC motor tidak valid.");
+            throw new IllegalArgumentException("Kapasitas CC motor harus lebih dari 0.");
         }
         this.kapasitasCC = kapasitasCC;
     }

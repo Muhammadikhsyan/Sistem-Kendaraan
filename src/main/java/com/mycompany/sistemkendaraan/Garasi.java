@@ -32,6 +32,26 @@ public class Garasi {
         return this.namaGarasi;
     }
 
+    public void setNamaGarasi(String namaGarasi) {
+        this.namaGarasi = namaGarasi;
+    }
+
+    public boolean isNikTerdaftar(String nik) {
+        return dataPemilik.containsKey(nik);
+    }
+
+    public Pemilik getPemilik(String nik) {
+        return dataPemilik.get(nik);
+    }
+
+    public ArrayList<Kendaraan> getDaftarKendaraan() {
+        return this.daftarKendaraan;
+    }
+
+    public ArrayList<Pemilik> getDaftarPemilik() {
+        return new ArrayList<>(this.dataPemilik.values());
+    }
+
     public int getJumlahPemilik() {
         return this.dataPemilik.size();
     }
@@ -47,6 +67,25 @@ public class Garasi {
     public void tambahKendaraan(Kendaraan k) {
         daftarKendaraan.add(k);
         System.out.println("--> Kendaraan berhasil ditambahkan ke garasi!");
+    }
+
+    public void hapusKendaraan(int index) {
+        if (index < 0 || index >= daftarKendaraan.size()) {
+            throw new IndexOutOfBoundsException("Indeks kendaraan tidak valid.");
+        }
+        daftarKendaraan.remove(index);
+        Kendaraan.totalKendaraan = daftarKendaraan.size();
+    }
+
+    public Kendaraan cariKendaraanObjek(String platOrMerk) throws KendaraanTidakDitemukanException {
+        for (Kendaraan k : daftarKendaraan) {
+            if (k.getPlatNomor().equalsIgnoreCase(platOrMerk.trim())
+                    || k.getMerk().equalsIgnoreCase(platOrMerk.trim())) {
+                return k;
+            }
+        }
+        throw new KendaraanTidakDitemukanException(
+                "Kendaraan '" + platOrMerk + "' tidak terdaftar di sistem.");
     }
 
     public void tampilkanSemuaKendaraan() {
@@ -208,5 +247,21 @@ public class Garasi {
         } catch (FileNotFoundException e) {
             System.out.println("Gagal membuka file log servis.");
         }
+    }
+
+    public String bacaLogServisTeks() {
+        File fileLog = new File("log_servis.txt");
+        if (!fileLog.exists()) {
+            return "Belum ada catatan transaksi pada log_servis.txt.";
+        }
+        StringBuilder sb = new StringBuilder();
+        try (Scanner mesinBaca = new Scanner(fileLog)) {
+            while (mesinBaca.hasNextLine()) {
+                sb.append(mesinBaca.nextLine()).append("\n");
+            }
+        } catch (FileNotFoundException e) {
+            return "Gagal membaca file log: " + e.getMessage();
+        }
+        return sb.toString();
     }
 }

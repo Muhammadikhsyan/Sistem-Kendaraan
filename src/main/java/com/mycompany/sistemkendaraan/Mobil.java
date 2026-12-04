@@ -7,7 +7,7 @@ public class Mobil extends Kendaraan implements DapatDiAsuransikan, DapatDimodif
     public Mobil(String platNomor, String merk, int tahun, int jumlahPintu) throws Exception {
         super(platNomor, merk, tahun);
         if (jumlahPintu <= 0) {
-            throw new Exception("Jumlah pintu mobil tidak valid.");
+            throw new IllegalArgumentException("Jumlah pintu mobil harus lebih dari 0.");
         }
         this.jumlahPintu = jumlahPintu;
     }
