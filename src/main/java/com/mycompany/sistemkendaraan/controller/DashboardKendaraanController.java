@@ -1,5 +1,12 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.controller;
 
+import com.mycompany.sistemkendaraan.model.GarasiModel;
+import com.mycompany.sistemkendaraan.model.Kendaraan;
+import com.mycompany.sistemkendaraan.model.KendaraanTidakDitemukanException;
+import com.mycompany.sistemkendaraan.model.LayananServis;
+import com.mycompany.sistemkendaraan.model.Mobil;
+import com.mycompany.sistemkendaraan.model.Motor;
+import com.mycompany.sistemkendaraan.model.Pemilik;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +31,7 @@ import javafx.scene.input.MouseEvent;
 
 public class DashboardKendaraanController {
 
-    private Garasi garasiUtama;
+    private GarasiModel model;
     private Runnable onLogoutCallback;
     private final List<Integer> indeksTampil = new ArrayList<>();
 
@@ -78,12 +85,18 @@ public class DashboardKendaraanController {
         dpTanggalServis.setValue(LocalDate.now());
     }
 
-    public void initData(Garasi garasi, String namaPetugas, Runnable onLogout) {
-        this.garasiUtama = garasi;
+    public void setModel(GarasiModel model) {
+        this.model = model;
+        if (this.model != null) {
+            lblJudulGarasi.setText(this.model.getNamaGarasi().toUpperCase());
+            perbaruiView();
+        }
+    }
+
+    public void initSession(String namaPetugas, Runnable onLogout) {
         this.onLogoutCallback = onLogout;
-        lblJudulGarasi.setText(garasiUtama.getNamaGarasi().toUpperCase());
         lblPetugasAktif.setText("Petugas: " + namaPetugas);
-        refreshSemuaTampilan();
+        perbaruiView();
     }
 
     @FXML
@@ -197,14 +210,14 @@ public class DashboardKendaraanController {
             unitBaru.setCatatan(taCatatan.getText().trim());
             unitBaru.setTersedia(chkTersedia.isSelected());
 
-            garasiUtama.tambahKendaraan(unitBaru);
+            model.tambahKendaraan(unitBaru);
             resetFormKendaraan();
-            refreshSemuaTampilan();
+            perbaruiView();
             lblStatusBar.setText("Kendaraan \"" + plat + "\" berhasil ditambahkan.");
             DialogHelper.tampilkanAlert(
                     AlertType.INFORMATION,
                     "Berhasil",
-                    "Kendaraan berhasil ditambahkan ke " + garasiUtama.getNamaGarasi() + "."
+                    "Kendaraan berhasil ditambahkan ke " + model.getNamaGarasi() + "."
             );
         } catch (NumberFormatException e) {
             setErrorField(tfTahun, lblErrorTahun, "Pastikan tahun & nilai numerik berupa angka bulat.");
@@ -246,7 +259,7 @@ public class DashboardKendaraanController {
             return;
         }
 
-        Kendaraan terpilih = garasiUtama.getKendaraanInt(indeksTampil.get(idxList));
+        Kendaraan terpilih = model.getKendaraanInt(indeksTampil.get(idxList));
         if (event.getButton() == MouseButton.PRIMARY && event.getClickCount() == 2) {
             DialogHelper.tampilkanAlert(
                     AlertType.INFORMATION,
@@ -277,7 +290,7 @@ public class DashboardKendaraanController {
                 return;
             }
             try {
-                Kendaraan ditemukan = garasiUtama.cariKendaraanObjek(kata);
+                Kendaraan ditemukan = model.cariKendaraanObjek(kata);
                 DialogHelper.tampilkanAlert(
                         AlertType.INFORMATION,
                         "Kendaraan Ditemukan",
@@ -302,7 +315,8 @@ public class DashboardKendaraanController {
             if (idxList < 0) {
                 throw new NullPointerException("Pilih terlebih dahulu satu unit kendaraan pada daftar.");
             }
-            Kendaraan terpilih = garasiUtama.getKendaraanInt(indeksTampil.get(idxList));
+            int idxAsli = indeksTampil.get(idxList);
+            Kendaraan terpilih = model.getKendaraanInt(idxAsli);
 
             List<String> opsiPrioritas = List.of("Normal", "Prioritas Servis", "VIP");
             Optional<String> pilihan = DialogHelper.tampilkanPilihan(
@@ -314,13 +328,18 @@ public class DashboardKendaraanController {
             );
 
             pilihan.ifPresent(statusBaru -> {
-                terpilih.setCatatan("Prioritas: " + statusBaru);
-                lblStatusBar.setText("Prioritas \"" + terpilih.getPlatNomor() + "\" diatur ke " + statusBaru + ".");
-                DialogHelper.tampilkanAlert(
-                        AlertType.INFORMATION,
-                        "Prioritas Diperbarui",
-                        "Unit " + terpilih.getPlatNomor() + " kini berstatus " + statusBaru + "."
-                );
+                try {
+                    model.perbaruiCatatanKendaraan(idxAsli, "Prioritas: " + statusBaru);
+                    perbaruiView();
+                    lblStatusBar.setText("Prioritas \"" + terpilih.getPlatNomor() + "\" diatur ke " + statusBaru + ".");
+                    DialogHelper.tampilkanAlert(
+                            AlertType.INFORMATION,
+                            "Prioritas Diperbarui",
+                            "Unit " + terpilih.getPlatNomor() + " kini berstatus " + statusBaru + "."
+                    );
+                } catch (Exception e) {
+                    DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Memperbarui", e.getMessage());
+                }
             });
         } catch (NullPointerException e) {
             DialogHelper.tampilkanAlert(AlertType.WARNING, "Belum Ada Pilihan", e.getMessage());
@@ -336,7 +355,7 @@ public class DashboardKendaraanController {
         }
 
         int idxAsli = indeksTampil.get(idxList);
-        Kendaraan target = garasiUtama.getKendaraanInt(idxAsli);
+        Kendaraan target = model.getKendaraanInt(idxAsli);
 
         boolean setuju = DialogHelper.tampilkanKonfirmasi(
                 "Konfirmasi Penghapusan",
@@ -345,10 +364,14 @@ public class DashboardKendaraanController {
         );
 
         if (setuju) {
-            garasiUtama.hapusKendaraan(idxAsli);
-            refreshSemuaTampilan();
-            lblStatusBar.setText("Kendaraan \"" + target.getPlatNomor() + "\" telah dihapus.");
-            DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Terhapus", "Data kendaraan berhasil dihapus.");
+            try {
+                model.hapusKendaraan(idxAsli);
+                perbaruiView();
+                lblStatusBar.setText("Kendaraan \"" + target.getPlatNomor() + "\" telah dihapus.");
+                DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Terhapus", "Data kendaraan berhasil dihapus.");
+            } catch (Exception e) {
+                DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Menghapus", e.getMessage());
+            }
         }
     }
 
@@ -373,7 +396,7 @@ public class DashboardKendaraanController {
         } else if (!nik.matches("\\d{16}")) {
             setErrorField(tfNik, lblErrorNik, "NIK harus terdiri dari tepat 16 digit angka.");
             isValid = false;
-        } else if (garasiUtama.isNikTerdaftar(nik)) {
+        } else if (model.isNikTerdaftar(nik)) {
             setErrorField(tfNik, lblErrorNik, "NIK " + nik + " sudah terdaftar.");
             isValid = false;
         }
@@ -405,15 +428,19 @@ public class DashboardKendaraanController {
             return;
         }
 
-        garasiUtama.tambahPemilik(nik, new Pemilik(nik, nama, email));
-        resetFormPemilik();
-        refreshSemuaTampilan();
-        lblStatusBar.setText("Pemilik terdaftar: " + nama + " (" + nik + ")");
-        DialogHelper.tampilkanAlert(
-                AlertType.INFORMATION,
-                "Pendaftaran Sukses",
-                "Pemilik " + nama + " berhasil didaftarkan ke sistem."
-        );
+        try {
+            model.tambahPemilik(new Pemilik(nik, nama, email));
+            resetFormPemilik();
+            perbaruiView();
+            lblStatusBar.setText("Pemilik terdaftar: " + nama + " (" + nik + ")");
+            DialogHelper.tampilkanAlert(
+                    AlertType.INFORMATION,
+                    "Pendaftaran Sukses",
+                    "Pemilik " + nama + " berhasil didaftarkan ke sistem."
+            );
+        } catch (Exception e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Mendaftarkan", e.getMessage());
+        }
     }
 
     @FXML
@@ -431,7 +458,7 @@ public class DashboardKendaraanController {
             return;
         }
 
-        Pemilik pemesan = garasiUtama.getPemilik(nik);
+        Pemilik pemesan = model.getPemilik(nik);
         if (pemesan == null) {
             DialogHelper.tampilkanAlert(
                     AlertType.ERROR,
@@ -441,16 +468,16 @@ public class DashboardKendaraanController {
             return;
         }
 
-        Kendaraan unit = garasiUtama.getKendaraanInt(idxKendaraan);
+        Kendaraan unit = model.getKendaraanInt(idxKendaraan);
         String struk = LayananServis.prosesBookingServisGUI(pemesan, unit, tglServis);
-        taLogServis.setText(garasiUtama.bacaLogServisTeks());
+        taLogServis.setText(model.bacaLogServisTeks());
         lblStatusBar.setText("Booking servis dicatat untuk " + pemesan.getNama() + ".");
         DialogHelper.tampilkanAlert(AlertType.INFORMATION, "Struk Booking Servis", "Transaksi Berhasil", struk);
     }
 
     @FXML
     private void handleMuatLog(ActionEvent event) {
-        taLogServis.setText(garasiUtama.bacaLogServisTeks());
+        taLogServis.setText(model.bacaLogServisTeks());
         lblStatusBar.setText("File log_servis.txt berhasil dimuat ulang.");
     }
 
@@ -460,29 +487,33 @@ public class DashboardKendaraanController {
                 "Ubah Nama Garasi",
                 "Pembaruan Identitas Sistem",
                 "Masukkan nama garasi baru:",
-                garasiUtama.getNamaGarasi()
+                model.getNamaGarasi()
         );
 
         hasil.ifPresent(namaBaru -> {
-            if (namaBaru.trim().length() < 3) {
-                DialogHelper.tampilkanAlert(AlertType.WARNING, "Nama Terlalu Pendek", "Nama garasi minimal 3 karakter.");
-                return;
+            try {
+                model.setNamaGarasi(namaBaru);
+                lblJudulGarasi.setText(model.getNamaGarasi().toUpperCase());
+                lblStatusBar.setText("Nama garasi diubah menjadi: " + model.getNamaGarasi());
+            } catch (Exception e) {
+                DialogHelper.tampilkanAlert(AlertType.WARNING, "Pembaruan Ditolak", e.getMessage());
             }
-            garasiUtama.setNamaGarasi(namaBaru.trim());
-            lblJudulGarasi.setText(garasiUtama.getNamaGarasi().toUpperCase());
-            lblStatusBar.setText("Nama garasi diubah menjadi: " + namaBaru.trim());
         });
     }
 
     @FXML
     public void handleSimpanData() {
-        garasiUtama.simpanDataKeFile();
-        lblStatusBar.setText("Data kendaraan & pemilik berhasil disimpan ke data_garasi.dat.");
-        DialogHelper.tampilkanAlert(
-                AlertType.INFORMATION,
-                "Penyimpanan Berhasil",
-                "Seluruh data kendaraan dan pemilik telah diserialisasi ke data_garasi.dat."
-        );
+        try {
+            model.simpanKeFile();
+            lblStatusBar.setText("Data kendaraan & pemilik berhasil disimpan ke data_garasi.dat.");
+            DialogHelper.tampilkanAlert(
+                    AlertType.INFORMATION,
+                    "Penyimpanan Berhasil",
+                    "Seluruh data kendaraan dan pemilik telah diserialisasi ke data_garasi.dat."
+            );
+        } catch (Exception e) {
+            DialogHelper.tampilkanAlert(AlertType.ERROR, "Gagal Menyimpan", e.getMessage());
+        }
     }
 
     @FXML
@@ -493,27 +524,34 @@ public class DashboardKendaraanController {
                 "Data akan disimpan otomatis sebelum kembali ke halaman Login. Lanjutkan?"
         );
         if (setuju && onLogoutCallback != null) {
-            garasiUtama.simpanDataKeFile();
+            try {
+                model.simpanKeFile();
+            } catch (Exception e) {
+                System.out.println("Peringatan saat menyimpan saat logout: " + e.getMessage());
+            }
             onLogoutCallback.run();
         }
     }
 
-    private void refreshSemuaTampilan() {
+    private void perbaruiView() {
+        if (model == null) {
+            return;
+        }
         muatListKendaraan(tfCariKendaraan.getText());
 
         lvPemilik.getItems().clear();
-        for (Pemilik p : garasiUtama.getDaftarPemilik()) {
+        for (Pemilik p : model.getDaftarPemilik()) {
             lvPemilik.getItems().add(p.getNik() + " - " + p.getNama() + " (" + p.getEmail() + ")");
         }
 
         cbPilihKendaraan.getItems().clear();
-        for (Kendaraan k : garasiUtama.getDaftarKendaraan()) {
+        for (Kendaraan k : model.getDaftarKendaraan()) {
             cbPilihKendaraan.getItems().add(k.getPlatNomor() + " - " + k.getMerk() + " [" + k.getKategori() + "]");
         }
 
-        taLogServis.setText(garasiUtama.bacaLogServisTeks());
-        lblStatistik.setText("Kendaraan: " + garasiUtama.getJumlahKendaraan()
-                + " | Pemilik: " + garasiUtama.getJumlahPemilik());
+        taLogServis.setText(model.bacaLogServisTeks());
+        lblStatistik.setText("Kendaraan: " + model.getJumlahKendaraan()
+                + " | Pemilik: " + model.getJumlahPemilik());
     }
 
     private void muatListKendaraan(String filter) {
@@ -521,7 +559,7 @@ public class DashboardKendaraanController {
         indeksTampil.clear();
 
         String kunci = (filter == null) ? "" : filter.trim().toLowerCase();
-        ArrayList<Kendaraan> semua = garasiUtama.getDaftarKendaraan();
+        List<Kendaraan> semua = model.getDaftarKendaraan();
 
         for (int i = 0; i < semua.size(); i++) {
             Kendaraan k = semua.get(i);

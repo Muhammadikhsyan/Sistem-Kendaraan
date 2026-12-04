@@ -1,4 +1,4 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.model;
 
 import java.io.Serializable;
 
@@ -13,9 +13,15 @@ public class Pemilik implements Serializable {
     }
 
     public Pemilik(String nik, String nama, String email) {
-        this.nik = nik;
-        this.nama = nama;
-        this.email = email;
+        if (nik == null || !nik.trim().matches("\\d{16}")) {
+            throw new IllegalArgumentException("NIK harus terdiri dari tepat 16 digit angka.");
+        }
+        if (nama == null || nama.trim().length() < 3) {
+            throw new IllegalArgumentException("Nama pemilik minimal 3 karakter.");
+        }
+        this.nik = nik.trim();
+        this.nama = nama.trim();
+        this.email = (email == null || email.isBlank()) ? "-" : email.trim();
     }
 
     public String getNik() {

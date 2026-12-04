@@ -1,5 +1,8 @@
 package com.mycompany.sistemkendaraan;
 
+import com.mycompany.sistemkendaraan.controller.DashboardKendaraanController;
+import com.mycompany.sistemkendaraan.controller.DialogHelper;
+import com.mycompany.sistemkendaraan.model.GarasiModel;
 import java.io.FileNotFoundException;
 import java.net.URL;
 import javafx.application.Application;
@@ -19,11 +22,11 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
-public class SistemKendaraanGUI extends Application {
+public class MainApp extends Application {
 
-    private static final String FXML_PATH = "/com/mycompany/sistemkendaraan/DashboardKendaraanView.fxml";
+    private static final String FXML_PATH = "/com/mycompany/sistemkendaraan/view/DashboardKendaraanView.fxml";
 
-    private Garasi garasiUtama;
+    private GarasiModel garasiModel;
     private Stage primaryStage;
     private Scene sceneLogin;
     private Scene sceneDashboard;
@@ -33,14 +36,19 @@ public class SistemKendaraanGUI extends Application {
     public void start(Stage stage) {
         this.primaryStage = stage;
 
-        garasiUtama = new Garasi("Garasi Pusat Unila");
-        garasiUtama.bukaGarasi();
-        garasiUtama.muatDataDariFile();
+        garasiModel = new GarasiModel("Garasi Pusat Unila");
+        garasiModel.bukaGarasi();
+        try {
+            garasiModel.muatDariFile();
+            System.out.println("-> [SYSTEM] Data sistem berhasil dimuat ulang dari penyimpanan.");
+        } catch (Exception e) {
+            System.out.println("Peringatan: Gagal memuat data awal (" + e.getMessage() + ")");
+        }
 
         sceneLogin = buatSceneLogin();
         sceneDashboard = muatSceneDashboardFXML();
 
-        primaryStage.setTitle("Sistem Manajemen Kendaraan - Login Petugas");
+        primaryStage.setTitle("Sistem Manajemen Kendaraan MVC - Login Petugas");
         primaryStage.setScene(sceneLogin);
         primaryStage.setResizable(false);
         primaryStage.setMinWidth(420);
@@ -48,8 +56,12 @@ public class SistemKendaraanGUI extends Application {
         primaryStage.centerOnScreen();
 
         primaryStage.setOnCloseRequest(event -> {
-            garasiUtama.simpanDataKeFile();
-            System.out.println("Aplikasi ditutup. Data otomatis tersimpan.");
+            try {
+                garasiModel.simpanKeFile();
+                System.out.println("Aplikasi ditutup. Data otomatis tersimpan.");
+            } catch (Exception e) {
+                System.out.println("Gagal menyimpan data saat menutup aplikasi: " + e.getMessage());
+            }
         });
 
         primaryStage.show();
@@ -59,35 +71,23 @@ public class SistemKendaraanGUI extends Application {
         try {
             URL fxmlUrl = getClass().getResource(FXML_PATH);
             if (fxmlUrl == null) {
-                throw new FileNotFoundException(
-                        "File FXML tidak ditemukan di classpath: " + FXML_PATH
-                        + "\nPastikan file ada di src/main/resources" + FXML_PATH
-                        + " lalu jalankan Clean and Build."
-                );
+                throw new FileNotFoundException("File FXML tidak ditemukan di classpath: " + FXML_PATH);
             }
 
             FXMLLoader loader = new FXMLLoader(fxmlUrl);
             Parent root = loader.load();
             dashboardController = loader.getController();
+            dashboardController.setModel(garasiModel);
             return new Scene(root, 980, 660);
-        } catch (FileNotFoundException e) {
-            DialogHelper.tampilkanAlert(
-                    AlertType.ERROR,
-                    "Resource FXML Tidak Ditemukan",
-                    "FileNotFoundException",
-                    e.getMessage()
-            );
         } catch (Exception e) {
             DialogHelper.tampilkanAlert(
                     AlertType.ERROR,
                     "Gagal Memuat FXML",
-                    "Error saat menginisialisasi DashboardKendaraanView.fxml",
+                    "Error Memuat DashboardKendaraanView.fxml",
                     e.getMessage()
             );
-            e.printStackTrace();
+            return new Scene(new VBox(new Label("Gagal memuat tampilan Dashboard FXML.")), 600, 400);
         }
-
-        return new Scene(new VBox(new Label("Gagal memuat tampilan Dashboard FXML.")), 600, 400);
     }
 
     private Scene buatSceneLogin() {
@@ -96,7 +96,7 @@ public class SistemKendaraanGUI extends Application {
         rootLogin.setAlignment(Pos.CENTER);
         rootLogin.setStyle("-fx-background-color: #f4f6f9;");
 
-        Label lblJudul = new Label("SISTEM MANAJEMEN KENDARAAN");
+        Label lblJudul = new Label("SISTEM MANAJEMEN KENDARAAN (MVC)");
         lblJudul.setStyle("-fx-font-size: 18px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;");
 
         Label lblSubjudul = new Label("Login menggunakan akun petugas (admin / 1234)");
@@ -145,8 +145,8 @@ public class SistemKendaraanGUI extends Application {
 
             if (user.equalsIgnoreCase("admin") && pass.equals("1234")) {
                 if (dashboardController != null) {
-                    dashboardController.initData(garasiUtama, user, () -> {
-                        primaryStage.setTitle("Sistem Manajemen Kendaraan - Login Petugas");
+                    dashboardController.initSession(user, () -> {
+                        primaryStage.setTitle("Sistem Manajemen Kendaraan MVC - Login Petugas");
                         primaryStage.setScene(sceneLogin);
                         primaryStage.setResizable(false);
                         primaryStage.setMinWidth(420);
@@ -157,7 +157,7 @@ public class SistemKendaraanGUI extends Application {
                     });
                 }
 
-                primaryStage.setTitle("Sistem Manajemen Kendaraan - Dashboard Utama");
+                primaryStage.setTitle("Sistem Manajemen Kendaraan MVC - Dashboard Utama");
                 primaryStage.setScene(sceneDashboard);
                 primaryStage.setResizable(true);
                 primaryStage.setMinWidth(900);

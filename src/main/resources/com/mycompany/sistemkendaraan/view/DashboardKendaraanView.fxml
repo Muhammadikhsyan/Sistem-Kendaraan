@@ -7,7 +7,7 @@
 <BorderPane prefWidth="980" prefHeight="660"
             xmlns="http://javafx.com/javafx/21"
             xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.mycompany.sistemkendaraan.DashboardKendaraanController">
+            fx:controller="com.mycompany.sistemkendaraan.controller.DashboardKendaraanController">
 
     <fx:define>
         <ToggleGroup fx:id="tgTipeKendaraan"/>
@@ -50,7 +50,7 @@
                                 <Insets top="5" right="10" bottom="5" left="5"/>
                             </padding>
 
-                            <Label text="Form Tambah Kendaraan (FXML)"
+                            <Label text="Form Tambah Kendaraan (MVC View)"
                                    style="-fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #1f3a5f;"/>
 
                             <HBox spacing="12">

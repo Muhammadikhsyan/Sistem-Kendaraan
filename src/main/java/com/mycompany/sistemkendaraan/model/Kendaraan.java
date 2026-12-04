@@ -1,4 +1,4 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.model;
 
 import java.io.Serializable;
 import java.time.LocalDate;
@@ -17,12 +17,18 @@ public abstract class Kendaraan implements Serializable {
 
     public static int totalKendaraan = 0;
 
-    public Kendaraan(String platNomor, String merk, int tahun) throws Exception {
+    public Kendaraan(String platNomor, String merk, int tahun) {
+        if (platNomor == null || platNomor.trim().length() < 3) {
+            throw new IllegalArgumentException("Plat nomor minimal 3 karakter.");
+        }
+        if (merk == null || merk.trim().length() < 2) {
+            throw new IllegalArgumentException("Merk kendaraan minimal 2 karakter.");
+        }
         if (tahun < 1900 || tahun > 2026) {
             throw new IllegalArgumentException("Tahun produksi harus berada di antara 1900 dan 2026!");
         }
-        this.platNomor = platNomor;
-        this.merk = merk;
+        this.platNomor = platNomor.trim();
+        this.merk = merk.trim();
         this.tahun = tahun;
         totalKendaraan++;
     }
@@ -32,7 +38,9 @@ public abstract class Kendaraan implements Serializable {
     }
 
     public void setPlatNomor(String platNomor) {
-        this.platNomor = platNomor;
+        if (platNomor != null && !platNomor.trim().isEmpty()) {
+            this.platNomor = platNomor.trim();
+        }
     }
 
     public String getMerk() {
@@ -40,7 +48,9 @@ public abstract class Kendaraan implements Serializable {
     }
 
     public void setMerk(String merk) {
-        this.merk = merk;
+        if (merk != null && !merk.trim().isEmpty()) {
+            this.merk = merk.trim();
+        }
     }
 
     public int getTahun() {

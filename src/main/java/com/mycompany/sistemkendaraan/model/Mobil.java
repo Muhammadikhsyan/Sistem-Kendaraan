@@ -1,10 +1,10 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.model;
 
 public class Mobil extends Kendaraan implements DapatDiAsuransikan, DapatDimodifikasi {
     private static final long serialVersionUID = 1L;
     private int jumlahPintu;
 
-    public Mobil(String platNomor, String merk, int tahun, int jumlahPintu) throws Exception {
+    public Mobil(String platNomor, String merk, int tahun, int jumlahPintu) {
         super(platNomor, merk, tahun);
         if (jumlahPintu <= 0) {
             throw new IllegalArgumentException("Jumlah pintu mobil harus lebih dari 0.");

@@ -1,10 +1,10 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.model;
 
 public class Motor extends Kendaraan implements DapatDiAsuransikan {
     private static final long serialVersionUID = 1L;
     private int kapasitasCC;
 
-    public Motor(String platNomor, String merk, int tahun, int kapasitasCC) throws Exception {
+    public Motor(String platNomor, String merk, int tahun, int kapasitasCC) {
         super(platNomor, merk, tahun);
         if (kapasitasCC <= 0) {
             throw new IllegalArgumentException("Kapasitas CC motor harus lebih dari 0.");

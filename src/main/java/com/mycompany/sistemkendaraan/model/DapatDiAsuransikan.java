@@ -1,4 +1,4 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.model;
 
 public interface DapatDiAsuransikan {
     void prosesKlaimAsuransi();

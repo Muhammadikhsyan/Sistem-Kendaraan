@@ -1,4 +1,4 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.controller;
 
 import java.util.List;
 import java.util.Optional;

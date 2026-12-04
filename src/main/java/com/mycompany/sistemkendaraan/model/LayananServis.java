@@ -1,10 +1,12 @@
-package com.mycompany.sistemkendaraan;
+package com.mycompany.sistemkendaraan.model;
 
 import java.io.FileWriter;
 import java.io.IOException;
 import java.time.LocalDate;
 
 public class LayananServis {
+    public static final String FILE_LOG_SERVIS = "log_servis.txt";
+
     public static void prosesBookingServis(Pemilik pemilik, Kendaraan kendaraan) {
         prosesBookingServisGUI(pemilik, kendaraan, LocalDate.now());
     }
@@ -24,18 +26,13 @@ public class LayananServis {
             struk.append("Catatan : Servis rutin standar bengkel.");
         }
 
-        System.out.println("\n=== STRUK BUKTI BOOKING SERVIS ===");
-        System.out.println(struk);
-        kendaraan.caraServis();
-        System.out.println("=================================");
-
-        try (FileWriter pipaTulis = new FileWriter("log_servis.txt", true)) {
+        try (FileWriter pipaTulis = new FileWriter(FILE_LOG_SERVIS, true)) {
             String logEntry = "[" + tanggalServis + "] Pemilik: " + pemilik.getNama()
                     + " (" + pemilik.getNik() + ") | Unit: " + kendaraan.getMerk()
                     + " (" + kendaraan.getPlatNomor() + ")\n";
             pipaTulis.write(logEntry);
         } catch (IOException e) {
-            struk.append("\n[Peringatan Log] Gagal menulis log_servis.txt: ").append(e.getMessage());
+            struk.append("\n[Peringatan Log] Gagal menulis ").append(FILE_LOG_SERVIS).append(": ").append(e.getMessage());
         }
 
         return struk.toString();
